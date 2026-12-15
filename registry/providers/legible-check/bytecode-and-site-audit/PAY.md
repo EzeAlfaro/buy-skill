@@ -43,25 +43,32 @@ Data from:
   endpoints.
 - `eth_getCode` runtime bytecode reads used as input to the seller's opcode and selector
   analyzer (never returned raw):
-  - Celo: `https://forno.celo.org` (cLabs public Celo node,
-    [docs.celo.org/network/node/forno](https://docs.celo.org/network/node/forno) — free
-    best-effort public node with no terms of service or resale restriction) and fallback
-    `https://celo-rpc.publicnode.com`.
+  - Celo primary: `https://forno.celo.org` (cLabs public Celo node,
+    [docs.celo.org/network/node/forno](https://docs.celo.org/network/node/forno) — the page
+    states Forno is *"a free service with no terms of service or uptime guarantees, and is rate
+    limited"*, directs production or higher-volume usage to paid node providers, and states no
+    terms on commercial use or reselling).
   - Base, Celo fallback, Arbitrum and Polygon: `https://base-rpc.publicnode.com`,
     `https://celo-rpc.publicnode.com`, `https://arbitrum-one-rpc.publicnode.com` and
     `https://polygon-bor-rpc.publicnode.com` (PublicNode by Allnodes,
-    [publicnode.com/terms](https://publicnode.com/terms) — *Automated Access* permits
-    automated production access by scripts and AI agents and using returned blockchain data in
-    your own applications and services, prohibiting only reselling standalone RPC or raw data
-    access), with Base fallback `https://mainnet.base.org`
-    ([docs.base.org/terms-of-service](https://docs.base.org/terms-of-service) — permits
-    application reads of Base chain state).
+    [publicnode.com/terms](https://publicnode.com/terms) — *Automated Access* allows accessing
+    the endpoints *"by automated means, including scripts, bots, indexers and AI agents, for
+    development and production purposes"* and states *"Blockchain data returned by the
+    Endpoints is not Service Content. You may use it in your own applications and services,
+    including displaying it to your users, but you may not resell access to the Endpoints or
+    such data as a standalone product"*; the *Service Rules* also prohibit bypassing usage/rate
+    limits, commercial solicitation, and copying or selling Service Content).
 - For `GET /audit/site`: direct HTTPS `GET`/`HEAD` requests to the audited public website
   (`/`, `/robots.txt`, `/llms.txt`, `/sitemap.xml`, `/.well-known/x402`), plus `A`, `MX` and
   `TXT`/`_dmarc` lookups against `https://cloudflare-dns.com/dns-query`
   ([developers.cloudflare.com/1.1.1.1/terms-of-use](https://developers.cloudflare.com/1.1.1.1/terms-of-use/)
-  and [cloudflare.com/website-terms](https://www.cloudflare.com/website-terms/) — permits
-  application DNS queries; used solely as input to compute domain email/DNS posture scores).
+  and [cloudflare.com/website-terms](https://www.cloudflare.com/website-terms/) — the 1.1.1.1
+  page states that using the resolver requires agreeing to the Cloudflare Website and Online
+  Services Terms of Use, which define *"Online Services"* to include *"the 1.1.1.1 Public DNS
+  Resolver service"*, reserve rights to Cloudflare's *"Materials"* in Section 6, prohibit
+  exceeding or circumventing API call limits or overburdening Cloudflare servers/APIs in
+  Section 7, and state no explicit terms on using public DNS answers as an input to a paid
+  third-party service).
 
 No CoinGecko or restricted third-party market feeds are called by these four routes.
 
