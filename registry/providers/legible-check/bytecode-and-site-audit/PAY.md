@@ -1,7 +1,7 @@
 ---
 name: legible-check/bytecode-and-site-audit
 title: EVM contract bytecode risk, wallet reputation and website AEO audit (x402)
-description: Inspect runtime bytecode on Celo, Base, Arbitrum or Polygon for EIP-1967 proxies, DELEGATECALL, SELFDESTRUCT and privileged selectors (mint, pause, blacklist, withdraw, transferOwnership), check cross-chain wallet and x402 seller swap reputation, or audit a website's AI crawler access (robots.txt, llms.txt, JSON-LD) and DNS/TLS headers. 0.02 USDC, USDT or USAT per call.
+description: Inspect runtime bytecode on Celo, Base, Arbitrum or Polygon for EIP-1967 proxies, DELEGATECALL, SELFDESTRUCT and privileged selectors (mint, pause, blacklist, withdraw, transferOwnership), check cross-chain wallet and x402 seller swap reputation, query Solana sniper cluster profiles, or audit a website's AI crawler access (robots.txt, llms.txt, JSON-LD) and DNS/TLS headers. 0.02 USDC, USDT or USAT per call.
 category: security
 stage: experimental
 aliases: [bytecode, contract-audit, celo, security, wallet-reputation, aeo, llms-txt, x402]
@@ -26,20 +26,49 @@ not through the buy gateway: the payment goes to the seller's wallet. Terms and 
 | `GET /intel/wallet-reputation` | `reputation_verdict`, `x402_activity` (`x402_endpoints_hosted`, `wallet_swap_events`, `recent_events`), plus `evm_bytecode` for `0x` addresses or `solana_profile` for Solana base58 keys | 0.02 USDC, USDT or USAT | `address`: `0x` EVM address or Solana base58 public key; `chain`: `celo`, `base`, `arbitrum` or `polygon` (default `base`) |
 | `GET /intel/solana/syndicates` | `classification` (`SYNDICATE_FUNDER`, `SYNDICATE_MEMBER`, `MULTI_HIT_SNIPER`, `TRACKED_SNIPER` or `UNLISTED`), `hits`, `funder`, `cluster_size`, `total_sol_spent`; or top clusters overview when `wallet` is omitted | 0.02 USDC, USDT or USAT | optional `wallet`: Solana base58 public key; optional `min_cluster` |
 | `GET /audit/site` | `overall_score`, `overall_grade`, `verdict`, `aeo` (`robots.txt` rules for GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot and Google-Extended, `/llms.txt`, JSON-LD `@type` list, meta/heading extractability), `security_and_dns`, and `copy_paste_fixes` (`llms_txt`, `json_ld`) | 0.02 USDC, USDT or USAT | `url` or `domain`: public `https://` URL on port 443 (defaults to `https://cloudflare.com`) |
-| `GET /evm/block` | latest `block`, `timestamp`, `age_seconds`, `base_fee_gwei`, `gas_used` and `tx_count` | 0.01 USDC, USDT or USAT | `chain`: `celo`, `base`, `polygon` or `arbitrum` (default `base`) |
-| `GET /evm/gas` | `gas_price_gwei`, `base_fee_gwei`, `priority_fee_gwei` and `block` | 0.01 USDC, USDT or USAT | `chain`: `celo`, `base`, `polygon` or `arbitrum` (default `base`) |
 
-Malformed `address`, `wallet`, `url`, or an unsupported `chain` returns `400` before any
-payment is requested. Free routes: `GET /health`, `GET /legal`, and `?dry_run=1` on any
-listed route (returns a static schema example without running a live check).
+Prices are in USDC, USD₮ (`USDT`) or USA₮ (`USAT`) on Celo. Each route's 402 also offers USDC
+on Base (`eip155:8453`, to `0xc8844b6D05f5758A355E765e9f9841D5D1953E16`) and USDC on Solana
+(`solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp`, to `BU68xE3VCAECR4QP7nG2FcKU8uKg7jqePGAYMFjkP6Qx`),
+which buy does not pay with. Malformed `address`, `wallet`, `url`, or an unsupported `chain`
+returns `400` before any payment is requested. Free routes: `GET /health`, `GET /legal`, and
+`?dry_run=1` on any listed route (returns a static schema example without running a live check).
 
-Data from: direct JSON-RPC reads against public EVM endpoints (`forno.celo.org` and public
-fallbacks for Celo, plus public Base, Arbitrum and Polygon RPCs); the seller's own datasets
-(17,597 scanned Base/Arbitrum contracts, 902 profiled Solana sniper/syndicate wallets across
-149 funders, and 32,000+ monitored x402 endpoints in D1); and direct HTTPS and DNS-over-HTTPS
-requests to the target public website (`robots.txt`, `/llms.txt`, HTML metadata and HTTP
-response headers). No CoinGecko or restricted third-party market feeds are used by these
-routes. Bytecode scores are heuristic surface indicators, not formal security audits.
+## Data
+
+Data from:
+
+- Seller's own datasets stored in Cloudflare KV and D1: 17,597 scanned Base and Arbitrum
+  contracts, 902 profiled Solana wallets across 149 funders, and 32,000+ monitored x402
+  endpoints.
+- `eth_getCode` runtime bytecode reads used as input to the seller's opcode and selector
+  analyzer (never returned raw):
+  - Celo: `https://forno.celo.org` (cLabs public Celo node,
+    [docs.celo.org/network/node/forno](https://docs.celo.org/network/node/forno) — free
+    best-effort public node with no terms of service or resale restriction) and fallback
+    `https://celo-rpc.publicnode.com`.
+  - Base, Celo fallback, Arbitrum and Polygon: `https://base-rpc.publicnode.com`,
+    `https://celo-rpc.publicnode.com`, `https://arbitrum-one-rpc.publicnode.com` and
+    `https://polygon-bor-rpc.publicnode.com` (PublicNode by Allnodes,
+    [publicnode.com/terms](https://publicnode.com/terms) — *Automated Access* permits
+    automated production access by scripts and AI agents and using returned blockchain data in
+    your own applications and services, prohibiting only reselling standalone RPC or raw data
+    access), with Base fallback `https://mainnet.base.org`
+    ([docs.base.org/terms-of-service](https://docs.base.org/terms-of-service) — permits
+    application reads of Base chain state).
+- For `GET /audit/site`: direct HTTPS `GET`/`HEAD` requests to the audited public website
+  (`/`, `/robots.txt`, `/llms.txt`, `/sitemap.xml`, `/.well-known/x402`), plus `A`, `MX` and
+  `TXT`/`_dmarc` lookups against `https://cloudflare-dns.com/dns-query`
+  ([developers.cloudflare.com/1.1.1.1/terms-of-use](https://developers.cloudflare.com/1.1.1.1/terms-of-use/)
+  and [cloudflare.com/website-terms](https://www.cloudflare.com/website-terms/) — permits
+  application DNS queries; used solely as input to compute domain email/DNS posture scores).
+
+No CoinGecko or restricted third-party market feeds are called by these four routes.
+
+Bytecode risk scores, `reputation_verdict`, and wallet cluster labels (`SYNDICATE_FUNDER`,
+`SYNDICATE_MEMBER`, `MULTI_HIT_SNIPER`, `TRACKED_SNIPER`) are heuristic classifications from
+the seller's static opcode rules and historical clustering thresholds on public addresses, not
+verified identity attribution, proof of wrongdoing, or formal security audits.
 
 ## Buying it
 
