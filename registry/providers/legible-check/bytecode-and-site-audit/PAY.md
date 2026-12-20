@@ -46,8 +46,8 @@ Data from:
   - Celo primary: `https://forno.celo.org` (cLabs public Celo node,
     [docs.celo.org/network/node/forno](https://docs.celo.org/network/node/forno) — the page
     states Forno is *"a free service with no terms of service or uptime guarantees, and is rate
-    limited"*, directs production or higher-volume usage to paid node providers, and states no
-    terms on commercial use or reselling).
+    limited"*, directs production or higher-volume usage to professional RPC and node providers,
+    and states no terms on commercial use or reselling).
   - Base, Celo fallback, Arbitrum and Polygon: `https://base-rpc.publicnode.com`,
     `https://celo-rpc.publicnode.com`, `https://arbitrum-one-rpc.publicnode.com` and
     `https://polygon-bor-rpc.publicnode.com` (PublicNode by Allnodes,
@@ -56,8 +56,9 @@ Data from:
     development and production purposes"* and states *"Blockchain data returned by the
     Endpoints is not Service Content. You may use it in your own applications and services,
     including displaying it to your users, but you may not resell access to the Endpoints or
-    such data as a standalone product"*; the *Service Rules* also prohibit bypassing usage/rate
-    limits, commercial solicitation, and copying or selling Service Content).
+    such data as a standalone product, such as an RPC or data API service, without our prior
+    written consent"*; the *Service Rules* also prohibit bypassing usage/rate limits, commercial
+    solicitation, and copying or selling Service Content).
 - For `GET /audit/site`: direct HTTPS `GET`/`HEAD` requests to the audited public website
   (`/`, `/robots.txt`, `/llms.txt`, `/sitemap.xml`, `/.well-known/x402`), plus `A`, `MX` and
   `TXT`/`_dmarc` lookups against `https://cloudflare-dns.com/dns-query`
