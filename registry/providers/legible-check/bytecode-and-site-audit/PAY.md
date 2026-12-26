@@ -57,8 +57,8 @@ Data from:
     Endpoints is not Service Content. You may use it in your own applications and services,
     including displaying it to your users, but you may not resell access to the Endpoints or
     such data as a standalone product, such as an RPC or data API service, without our prior
-    written consent"*; the *Service Rules* also prohibit bypassing usage/rate limits, commercial
-    solicitation, and copying or selling Service Content).
+    written consent"*; the *Service Rules* also prohibit bypassing usage/rate limits and
+    commercial solicitation).
 - For `GET /audit/site`: direct HTTPS `GET`/`HEAD` requests to the audited public website
   (`/`, `/robots.txt`, `/llms.txt`, `/sitemap.xml`, `/.well-known/x402`), plus `A`, `MX` and
   `TXT`/`_dmarc` lookups against `https://cloudflare-dns.com/dns-query`
